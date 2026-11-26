@@ -498,6 +498,20 @@
     return word + (hasBatchim(word) ? withBatchim : withoutBatchim);
   }
 
+  /* 템플릿 치환: '{topic}은' 처럼 붙은 조사까지 받침에 맞춰 고른다 */
+  var JOSA_PAIR = { '은': ['은', '는'], '는': ['은', '는'], '이': ['이', '가'], '가': ['이', '가'], '을': ['을', '를'], '를': ['을', '를'], '와': ['과', '와'], '과': ['과', '와'] };
+  function fillTpl(str, ctx) {
+    return String(str == null ? '' : str)
+      .replace(/\{(topic|audience|key|key2)\}(은|는|이|가|을|를|와|과)/g, function (m, ph, p) {
+        var pair = JOSA_PAIR[p];
+        return withJosa(String(ctx[ph] == null ? '' : ctx[ph]), pair[0], pair[1]);
+      })
+      .replace(/\{topic\}/g, ctx.topic || '')
+      .replace(/\{audience\}/g, ctx.audience || '')
+      .replace(/\{key2\}/g, ctx.key2 || '')
+      .replace(/\{key\}/g, ctx.key || '');
+  }
+
   function fit(text, max) {
     text = String(text || '').trim();
     if (text.length <= max) return text;
@@ -571,10 +585,11 @@
     var benchFlags = analyzeBench(bench);
     var seed = hashStr(topic + '|' + cat + '|' + tone + '|' + (variant || 0) + '|' + bench.length);
 
+    var tpl = { topic: topic, audience: audience, key: key1, key2: key2 };
     var hooks = HOOKS[cat].map(function (pair) {
       return [
-        fit(pair[0].replace(/\{topic\}/g, topic).replace(/\{audience\}/g, audience).replace(/\{key\}/g, key1), 16),
-        fit(pair[1].replace(/\{topic\}/g, topic).replace(/\{audience\}/g, audience).replace(/\{key\}/g, key1), 16)
+        fit(fillTpl(pair[0], tpl), 16),
+        fit(fillTpl(pair[1], tpl), 16)
       ];
     });
     // seed 로 순서 회전 (다른 안 보기)
@@ -613,9 +628,9 @@
     var bodyCount = wantCuts - 2;
     for (var i = 0; i < bodyCount; i++) {
       var b = bodyPool[i % bodyPool.length];
-      var l1 = fit(b.l1.replace(/\{audience\}/g, audience).replace(/\{topic\}/g, topic).replace(/\{key\}/g, key1).replace(/\{key2\}/g, key2), 16);
-      var l2 = fit(b.l2.replace(/\{audience\}/g, audience).replace(/\{topic\}/g, topic).replace(/\{key\}/g, key1).replace(/\{key2\}/g, key2), 16);
-      var narr = b.n.replace(/\{audience\}/g, audience).replace(/\{topic\}/g, topic).replace(/\{key\}/g, key1).replace(/\{key2\}/g, key2);
+      var l1 = fit(fillTpl(b.l1, tpl), 16);
+      var l2 = fit(fillTpl(b.l2, tpl), 16);
+      var narr = fillTpl(b.n, tpl);
       pushCut([l1, l2], narr, b.shot, 2.9);
     }
 
