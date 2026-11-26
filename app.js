@@ -1949,8 +1949,9 @@
         ' — 유튜브·네이버 클립은 검색 주소에 기간·정렬이 들어가고, 틱톡·인스타는 검색 화면으로 연결합니다.'
       : '키워드를 넣으면 주소가 바로 바뀝니다. 지금은 예시(상품·추천)로 만든 주소입니다.';
 
+    /* 유튜브 패널 키워드는 '입력이 끝난 값'으로 채운다 — 입력 중 한 글자씩 따라가면 첫 글자만 남는다 */
     var ytk = $('#ytKeyword');
-    if (ytk && !ytk.value.trim() && kw) ytk.value = kw;
+    if (ytk && !ytk.value.trim() && kw && document.activeElement !== $('#lkKeyword')) ytk.value = kw;
   }
 
   function openLauncherAll() {
@@ -1975,6 +1976,11 @@
       if (!el) return;
       el.addEventListener('input', renderLauncher);
       el.addEventListener('change', renderLauncher);
+    });
+    $('#lkKeyword').addEventListener('change', function () {
+      var v = this.value.trim();
+      var ytk = $('#ytKeyword');
+      if (v && ytk && !ytk.value.trim()) ytk.value = v;
     });
     $('#btnLkOpenAll').addEventListener('click', openLauncherAll);
     renderLauncher();
