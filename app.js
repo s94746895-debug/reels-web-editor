@@ -1595,6 +1595,7 @@
       }).join('');
       card.innerHTML =
         '<div class="fmt-top"><span class="fmt-cat">' + esc(window.BenchmarkEngine.CAT_LABEL[f.cat]) + '</span>' +
+        (f.shop ? '<span class="fmt-cat shop">쇼핑쇼츠</span>' : '') +
         '<span class="fmt-period">' + (f.periods.indexOf('24h') !== -1 ? '24시간' : '') +
         (f.periods.length > 1 ? ' · 주간' : '') + '</span></div>' +
         '<h3 class="fmt-title">' + esc(f.title) + '</h3>' +
@@ -1603,10 +1604,21 @@
         '<div class="fmt-meta"><span>자막 ' + esc(f.caption) + '</span></div>' +
         '<div class="fmt-meta"><span>' + esc(f.cuts) + '</span><span>' + esc(f.len) + '</span><span>' + esc(f.motion) + '</span><span>난이도 ' + esc(f.diff) + '</span></div>' +
         '<div class="fmt-actions"><button class="soft-btn small" data-act="design">이 포맷으로 설계</button>' +
+        (f.shop ? '<button class="soft-btn small" data-act="shop">컷 만들기</button>' : '') +
         '<button class="soft-btn small" data-act="ref">레퍼런스에 저장</button></div>';
       card.querySelector('[data-act="design"]').addEventListener('click', function () {
         prefillDesigner(f);
       });
+      if (f.shop) {
+        card.querySelector('[data-act="shop"]').addEventListener('click', function () {
+          shopState.formatId = f.id;
+          renderShopFormats();
+          updateShopSummary();
+          $('#shopmaker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $('#shopProduct').focus();
+          toast('“' + f.title + '” 포맷을 골랏습니다. 상품명·가격만 넣으세요.');
+        });
+      }
       card.querySelector('[data-act="ref"]').addEventListener('click', function () {
         addRef({ url: location.href.split('#')[0] + '#fmt-' + f.id, memo: f.title + ' — ' + f.why.slice(0, 60), cat: f.cat });
         toast('포맷을 내 레퍼런스에 저장했습니다.');
@@ -1854,9 +1866,10 @@
     }
   }
 
-  function sendPlanToEditor(plan) {
+  function sendPlanToEditor(plan, titleText) {
     pushHistory(snapshot());
-    state.title = $('#topic').value.trim() ? $('#topic').value.trim() + ' 릴스' : '벤치마킹 릴스';
+    var topicText = $('#topic').value.trim();
+    state.title = titleText || (topicText ? topicText + ' 릴스' : '벤치마킹 릴스');
     state.cover = {
       on: !!(plan.json.meta.cover_title && plan.json.meta.cover_title.filter(Boolean).length),
       lines: [plan.json.meta.cover_title[0] || '', plan.json.meta.cover_title[1] || '']
@@ -1877,6 +1890,445 @@
     saveState(true);
     switchTab('editor');
     toast(plan.script.length + '컷을 타임라인에 넣었습니다. 이미지는 "이미지·영상 교체"로 바꿔 주세요.');
+  }
+
+  /* ---------------- 레퍼런스 찾기 (4개 플랫폼 검색 런처) ---------------- */
+  var launcherState = { keyword: '', period: 'week', sort: 'views' };
+
+  function readLauncher() {
+    return {
+      keyword: $('#lkKeyword').value.trim(),
+      period: $('#lkPeriod').value,
+      sort: $('#lkSort').value
+    };
+  }
+
+  function renderLauncher() {
+    var grid = $('#launcherGrid');
+    if (!grid || !window.RefLauncher) return;
+    var q = readLauncher();
+    launcherState = q;
+    var res = window.RefLauncher.build(q.keyword, q.period, q.sort);
+
+    grid.innerHTML = '';
+    res.groups.forEach(function (g) {
+      var card = document.createElement('div');
+      card.className = 'lk-card';
+      var top = document.createElement('div');
+      top.className = 'lk-top';
+      top.innerHTML = '<span class="lk-glyph" style="background:' + esc(g.color) + '">' + esc(g.glyph) + '</span>' +
+        '<span class="lk-name">' + esc(g.platform) + '</span>';
+      card.appendChild(top);
+
+      var note = document.createElement('p');
+      note.className = 'lk-note';
+      note.textContent = g.note;
+      card.appendChild(note);
+
+      var box = document.createElement('div');
+      box.className = 'lk-links';
+      g.items.forEach(function (it) {
+        var a = document.createElement('a');
+        a.className = 'lk-link' + (it.primary ? ' primary' : '');
+        a.href = it.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.dataset.platform = g.platform;
+        a.dataset.label = it.label;
+        a.innerHTML = '<span class="lbl">' + esc(it.label) + (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</span>' +
+          '<span class="arrow">↗</span>';
+        box.appendChild(a);
+      });
+      card.appendChild(box);
+      grid.appendChild(card);
+    });
+
+    var kw = q.keyword || '';
+    $('#launcherFoot').textContent = kw
+      ? '“' + kw + '” · ' + res.periodLabel + ' · ' + res.sortLabel +
+        ' — 유튜브·네이버 클립은 검색 주소에 기간·정렬이 들어가고, 틱톡·인스타는 검색 화면으로 연결합니다.'
+      : '키워드를 넣으면 주소가 바로 바뀝니다. 지금은 예시(상품·추천)로 만든 주소입니다.';
+
+    var ytk = $('#ytKeyword');
+    if (ytk && !ytk.value.trim() && kw) ytk.value = kw;
+  }
+
+  function openLauncherAll() {
+    if (!window.RefLauncher) return;
+    var q = readLauncher();
+    var res = window.RefLauncher.build(q.keyword, q.period, q.sort);
+    var opened = 0;
+    res.primary.forEach(function (it) {
+      var w = window.open(it.url, '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} opened++; }
+    });
+    if (opened < res.primary.length) {
+      toast('브라우저가 팝업을 막아 ' + opened + '개만 열렸습니다. 카드의 링크를 하나씩 눌러 주세요.', 'warn');
+    } else {
+      toast('유튜브·틱톡·인스타·네이버 클립을 새 탭으로 열었습니다.');
+    }
+  }
+
+  function bindLauncher() {
+    ['#lkKeyword', '#lkPeriod', '#lkSort'].forEach(function (sel) {
+      var el = $(sel);
+      if (!el) return;
+      el.addEventListener('input', renderLauncher);
+      el.addEventListener('change', renderLauncher);
+    });
+    $('#btnLkOpenAll').addEventListener('click', openLauncherAll);
+    renderLauncher();
+  }
+
+  /* ---------------- 쇼핑쇼츠 만들기 (가격 → 컷) ---------------- */
+  var shopState = { formatId: null, variant: 0, lastPlan: null };
+
+  function shopFormats() {
+    return window.BenchmarkEngine.shopFormats();
+  }
+  function currentShopFormat() {
+    var list = shopFormats();
+    return list.filter(function (f) { return f.id === shopState.formatId; })[0] || list[0];
+  }
+
+  function renderShopFormats() {
+    var box = $('#shopFormats');
+    if (!box) return;
+    var cur = currentShopFormat();
+    shopState.formatId = cur ? cur.id : null;
+    box.innerHTML = '';
+    shopFormats().forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shop-format' + (f.id === shopState.formatId ? ' is-active' : '');
+      b.dataset.id = f.id;
+      b.innerHTML = '<b>' + esc(f.title) + '</b><span>' + esc(f.who || '') + ' · ' + esc(f.cuts) + ' · ' + esc(f.diff) + '</span>';
+      b.addEventListener('click', function () {
+        shopState.formatId = f.id;
+        renderShopFormats();
+        updateShopSummary();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function shopInput() {
+    var fmt = currentShopFormat();
+    return {
+      product: $('#shopProduct').value.trim(),
+      platform: $('#shopPlatform').value,
+      origPrice: $('#shopOrig').value,
+      salePrice: $('#shopSale').value,
+      feature: $('#shopFeature').value.trim(),
+      formatId: fmt ? fmt.id : ''
+    };
+  }
+
+  function updateShopSummary() {
+    var inp = shopInput();
+    var ps = window.BenchmarkEngine.priceSummary(inp.origPrice, inp.salePrice);
+    var badge = $('#shopRateBadge'), sum = $('#shopSummary');
+    var touched = !!(inp.origPrice || inp.salePrice);
+    if (ps.ok) {
+      badge.textContent = ps.rate + '% 할인';
+      badge.classList.remove('bad');
+      sum.className = 'shop-summary ok';
+      sum.textContent = (inp.product ? inp.product + ' · ' : '') + ps.message +
+        (inp.product ? ' → ' + currentShopFormat().title + ' (' + currentShopFormat().cuts + ')' : '');
+    } else {
+      badge.textContent = '할인율 —';
+      badge.classList.toggle('bad', touched);
+      sum.className = 'shop-summary' + (touched ? ' bad' : '');
+      sum.textContent = ps.message;
+    }
+  }
+
+  function renderShopPreview(plan) {
+    var box = $('#shopPreview');
+    box.hidden = false;
+    box.innerHTML = '<h3>' + esc(plan.format.title) + ' · ' + plan.script.length + '컷 · ' + plan.totalDuration.toFixed(1) + '초 · ' +
+      esc(plan.price.rate + '% 할인') + '</h3>' + '<div class="script-table"></div>';
+    var table = box.querySelector('.script-table');
+    plan.script.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'sc-row';
+      row.innerHTML = '<div class="sc-no">' + c.idx + '</div><div class="sc-body">' +
+        '<div class="sc-sub">' + esc(c.subtitle.filter(Boolean).join(' / ') || '(자막 없음)') + '</div>' +
+        '<div class="sc-line">' + esc(c.narration) + '</div>' +
+        '<div class="sc-shot">' + esc(c.shot) + ' · ' + esc(motionLabel(c.motion)) + '</div>' +
+        '<div class="sc-time">' + c.start.toFixed(1) + 's – ' + c.end.toFixed(1) + 's (' + c.duration.toFixed(1) + '초)</div>' +
+        '</div>';
+      table.appendChild(row);
+    });
+  }
+
+  function makeShopCuts() {
+    var inp = shopInput();
+    if (!inp.product) {
+      toast('상품명을 먼저 적어 주세요.', 'warn');
+      $('#shopProduct').focus();
+      return;
+    }
+    var plan = window.BenchmarkEngine.generateShopping(inp, shopState.variant);
+    if (!plan.ok) {
+      toast(plan.message, 'warn');
+      if (!window.BenchmarkEngine.priceSummary(inp.origPrice, inp.salePrice).ok) $('#shopOrig').focus();
+      return;
+    }
+    shopState.lastPlan = plan;
+    $('#btnShopReroll').disabled = false;
+    renderShopPreview(plan);
+    sendPlanToEditor(plan, (inp.product || '쇼핑') + ' 쇼핑쇼츠');
+    if (plan.warnings && plan.warnings.length) toast('금지어 주의: ' + plan.warnings.join(', '), 'warn');
+    else toast(plan.price.rate + '% 할인 · ' + plan.script.length + '컷을 타임라인에 넣었습니다.');
+  }
+
+  function initShop() {
+    var sel = $('#shopPlatform');
+    if (!sel) return;
+    window.BenchmarkEngine.SHOP_PLATFORMS.forEach(function (p) {
+      var o = document.createElement('option');
+      o.value = p;
+      o.textContent = p;
+      sel.appendChild(o);
+    });
+    renderShopFormats();
+    ['#shopProduct', '#shopOrig', '#shopSale', '#shopFeature'].forEach(function (id) {
+      $(id).addEventListener('input', updateShopSummary);
+    });
+    $('#btnShopMake').addEventListener('click', makeShopCuts);
+    $('#btnShopReroll').addEventListener('click', function () {
+      shopState.variant += 1;
+      makeShopCuts();
+    });
+    // 상품명을 넣으면 레퍼런스 찾기 키워드도 같이 맞춰 준다
+    $('#shopProduct').addEventListener('change', function () {
+      var v = this.value.trim();
+      if (!v) return;
+      if (!$('#lkKeyword').value.trim()) {
+        $('#lkKeyword').value = v;
+        renderLauncher();
+      }
+      if (!$('#ytKeyword').value.trim()) $('#ytKeyword').value = v;
+    });
+    updateShopSummary();
+  }
+
+  /* ---------------- 실시간 유튜브 쇼츠 (선택 · 무료 API 키) ---------------- */
+  var YT_KEY_STORAGE = 'reels-studio:ytkey';
+  var YT_SHORTS_MAX = 60; // 60초 이하 짧은 영상(쇼츠 기준)
+
+  function getYtKey() {
+    try { return String(localStorage.getItem(YT_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+  }
+  function setYtKey(k) {
+    try {
+      if (k) localStorage.setItem(YT_KEY_STORAGE, k);
+      else localStorage.removeItem(YT_KEY_STORAGE);
+    } catch (e) { toast('브라우저 저장 공간을 쓸 수 없습니다.', 'bad'); }
+  }
+  function maskKey(k) {
+    if (!k) return '';
+    return k.length <= 8 ? k.slice(0, 2) + '…' : k.slice(0, 4) + '…' + k.slice(-4);
+  }
+
+  function isoSeconds(iso) {
+    var m = /^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
+    if (!m) return 0;
+    return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+  }
+  function compactNum(n) {
+    n = Number(n) || 0;
+    if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+    if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '만';
+    return String(n);
+  }
+  function ytGet(path, params) {
+    var key = getYtKey();
+    if (!key) return Promise.reject(new Error('nokey'));
+    var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    var url = 'https://www.googleapis.com/youtube/v3/' + path + '?' + qs + '&key=' + encodeURIComponent(key);
+    return fetch(url, { method: 'GET' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          var first = j && j.error && j.error.errors && j.error.errors[0];
+          var err = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+          err.status = r.status;
+          err.reason = first ? first.reason : '';
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+
+  function normalizeYtItem(it) {
+    var sn = it.snippet || {}, st = it.statistics || {}, cd = it.contentDetails || {};
+    var th = sn.thumbnails || {};
+    return {
+      id: it.id,
+      title: sn.title || '',
+      channel: sn.channelTitle || '',
+      published: sn.publishedAt || '',
+      views: Number(st.viewCount || 0),
+      seconds: isoSeconds(cd.duration),
+      thumb: (th.medium || th.high || th.default || {}).url || '',
+      url: 'https://www.youtube.com/shorts/' + it.id
+    };
+  }
+
+  function setYtStatus(text, bad) {
+    var el = $('#ytStatus');
+    el.hidden = !text;
+    el.textContent = text || '';
+    el.classList.toggle('bad', !!bad);
+  }
+
+  function renderYtList(items) {
+    var box = $('#ytList');
+    box.innerHTML = '';
+    if (!items.length) {
+      setYtStatus('조건에 맞는 쇼츠가 없습니다. 키워드를 바꾸거나 기간을 늘려 보세요.', true);
+      return;
+    }
+    items.forEach(function (v, i) {
+      var el = document.createElement('article');
+      el.className = 'yt-item';
+      var days = v.published ? Math.max(0, Math.round((Date.now() - new Date(v.published).getTime()) / 86400000)) : null;
+      el.innerHTML =
+        '<div class="yt-thumb"><span class="rank">' + (i + 1) + '</span>' +
+        (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy">' : '') + '</div>' +
+        '<div class="yt-body"><div class="yt-title">' + esc(v.title) + '</div>' +
+        '<div class="yt-meta">' + esc(v.channel) + ' · 조회 ' + compactNum(v.views) + '회 · ' + Math.round(v.seconds) + '초' +
+        (days === null ? '' : ' · ' + (days === 0 ? '오늘' : days + '일 전')) + '</div>' +
+        '<div class="yt-actions">' +
+        '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">열기</a>' +
+        '<button data-act="ref">레퍼런스에 저장</button>' +
+        '<button data-act="design">이 포맷으로 설계</button></div></div>';
+      el.querySelector('[data-act="ref"]').addEventListener('click', function () {
+        addRef({ url: v.url, memo: v.title + ' (조회 ' + compactNum(v.views) + ')', cat: 'shopping' });
+        toast('내 레퍼런스에 저장했습니다.');
+      });
+      var img = el.querySelector('.yt-thumb img');
+      if (img) img.addEventListener('error', function () { this.style.display = 'none'; });
+      el.querySelector('[data-act="design"]').addEventListener('click', function () {
+        $('#benchSrc').value = '영상: ' + v.title + '\nURL: ' + v.url + '\n조회 ' + compactNum(v.views) + '회 · ' + Math.round(v.seconds) + '초 쇼츠';
+        $('#designCat').value = 'shopping';
+        $('#designer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('#topic').focus();
+        toast('벤치마킹 요약을 채웠습니다. 내 주제만 적고 설계하기를 누르세요.');
+      });
+      box.appendChild(el);
+    });
+  }
+
+  function ytError(e) {
+    var msg;
+    if (e && e.status === 400) msg = '키가 올바르지 않거나 이 API를 쓸 수 없는 키입니다. Google Cloud에서 YouTube Data API v3 사용 설정을 확인하세요.';
+    else if (e && e.status === 403 && /quota/i.test(e.reason || '')) msg = '오늘 무료 할당량을 다 썼습니다. 내일 다시 시도하거나 키를 바꿔 주세요.';
+    else if (e && e.status === 403) msg = '키 권한 문제로 막혔습니다. API 키 제한(HTTP 리퍼러·IP) 설정을 확인하세요.';
+    else if (e && e.status === 404) msg = '조회 주소를 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+    else msg = '조회하지 못했습니다: ' + ((e && e.message) || '알 수 없는 오류') + ' — 잠시 뒤 다시 시도하거나 키를 확인해 주세요.';
+    setYtStatus(msg, true);
+    $('#ytList').innerHTML = '';
+  }
+
+  function loadYtTrending() {
+    if (!getYtKey()) { toast('먼저 API 키를 넣어 주세요.', 'warn'); return; }
+    setYtStatus('한국 급상승 영상 중 쇼츠를 고르는 중…');
+    $('#ytList').innerHTML = '';
+    ytGet('videos', {
+      part: 'snippet,statistics,contentDetails',
+      chart: 'mostPopular',
+      regionCode: 'KR',
+      maxResults: 50
+    }).then(function (j) {
+      var items = (j.items || []).map(normalizeYtItem)
+        .filter(function (v) { return v.seconds > 0 && v.seconds <= YT_SHORTS_MAX; })
+        .sort(function (a, b) { return b.views - a.views; })
+        .slice(0, 10);
+      setYtStatus(items.length ? '한국 급상승 쇼츠(60초 이하) · ' + items.length + '개 (조회수 순)' : '', false);
+      renderYtList(items);
+    }).catch(ytError);
+  }
+
+  function loadYtSearch() {
+    if (!getYtKey()) { toast('먼저 API 키를 넣어 주세요.', 'warn'); return; }
+    var kw = ($('#ytKeyword').value || $('#lkKeyword').value || '').trim();
+    if (!kw) { toast('키워드를 먼저 적어 주세요.', 'warn'); $('#ytKeyword').focus(); return; }
+    setYtStatus('“' + kw + '” 최근 30일 인기 쇼츠를 찾는 중…');
+    $('#ytList').innerHTML = '';
+    var after = new Date(Date.now() - 30 * 86400000).toISOString();
+    ytGet('search', {
+      part: 'snippet',
+      type: 'video',
+      q: kw,
+      order: 'viewCount',
+      maxResults: 25,
+      regionCode: 'KR',
+      videoDuration: 'short',
+      publishedAfter: after
+    }).then(function (j) {
+      var ids = (j.items || []).map(function (x) { return x.id && x.id.videoId; }).filter(Boolean);
+      if (!ids.length) return [];
+      return ytGet('videos', { part: 'snippet,statistics,contentDetails', id: ids.join(','), maxResults: 50 })
+        .then(function (v) { return v.items || []; });
+    }).then(function (list) {
+      var items = list.map(normalizeYtItem)
+        .filter(function (v) { return v.seconds > 0 && v.seconds <= YT_SHORTS_MAX; })
+        .sort(function (a, b) { return b.views - a.views; })
+        .slice(0, 10);
+      setYtStatus(items.length ? '“' + kw + '” 인기 쇼츠(60초 이하) · ' + items.length + '개 (조회수 순)' : '', false);
+      renderYtList(items);
+    }).catch(ytError);
+  }
+
+  function refreshYtUi() {
+    var key = getYtKey();
+    var has = !!key;
+    $('#ytControls').hidden = !has;
+    $('#btnYtClearKey').hidden = !has;
+    $('#btnYtToggle').textContent = has ? '키 변경' : '키 입력';
+    var el = $('#ytKeyState');
+    if (has) {
+      el.textContent = '키 저장됨 (' + maskKey(key) + ') · 이 브라우저에만 보관하고, 코드·문서에는 넣지 않습니다.';
+      $('#ytKeyRow').hidden = true;
+    } else {
+      el.textContent = '키가 없어도 위 레퍼런스 찾기로 그대로 쓸 수 있습니다. 키는 이 브라우저(localStorage)에만 저장되고 코드·문서에는 들어가지 않습니다.';
+      $('#ytKeyRow').hidden = true;
+      $('#ytList').innerHTML = '';
+      setYtStatus('');
+    }
+  }
+
+  function bindYt() {
+    if (!$('#ytlive')) return;
+    refreshYtUi();
+    $('#btnYtToggle').addEventListener('click', function () {
+      var row = $('#ytKeyRow');
+      row.hidden = !row.hidden;
+      if (!row.hidden) $('#ytKeyInput').focus();
+    });
+    $('#btnYtCancelKey').addEventListener('click', function () {
+      $('#ytKeyRow').hidden = true;
+    });
+    $('#btnYtSaveKey').addEventListener('click', function () {
+      var v = ($('#ytKeyInput').value || '').trim();
+      if (!v) { toast('키를 입력해 주세요.', 'warn'); return; }
+      if (v.length < 20 || /\s/.test(v)) { toast('키 형식이 짧거나 띄어쓰기가 있습니다. AIza… 로 시작하는 키를 붙여넣어 주세요.', 'warn'); return; }
+      setYtKey(v);
+      $('#ytKeyInput').value = '';
+      refreshYtUi();
+      toast('키를 이 브라우저에 저장했습니다. 급상승 쇼츠를 눌러 확인해 보세요.');
+    });
+    $('#btnYtClearKey').addEventListener('click', function () {
+      setYtKey('');
+      $('#ytKeyInput').value = '';
+      refreshYtUi();
+      toast('저장한 키를 지웠습니다.');
+    });
+    $('#btnYtTrending').addEventListener('click', loadYtTrending);
+    $('#btnYtSearch').addEventListener('click', loadYtSearch);
   }
 
   /* ---------------- 탭·모달·기타 ---------------- */
@@ -1988,6 +2440,9 @@
     bindPresetMenu();
     bindCommandBar();
     bindBench();
+    bindLauncher();
+    initShop();
+    bindYt();
     buildDemoStrip();
     renderRefs();
     renderFormats();
@@ -2029,6 +2484,10 @@
     importJson: importJson,
     selectCut: selectCut,
     renderTo: function (ctx, time, W, H) { drawFrame(ctx, time, W, H, false, false); },
+    makeShopCuts: makeShopCuts,
+    loadYtTrending: loadYtTrending,
+    loadYtSearch: loadYtSearch,
+    launcher: function () { renderLauncher(); return launcherState; },
     presets: { travel: PRESET_TRAVEL, review: PRESET_REVIEW }
   };
 })();

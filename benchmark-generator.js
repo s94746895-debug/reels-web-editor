@@ -385,6 +385,138 @@
       ],
       caption: '“마감 이 정도”, “손바닥만 해요”',
       cuts: '5컷', len: '1.8~2.6초', motion: '느린 줌', diff: '쉬움'
+    },
+
+    /* ---- 쇼핑쇼츠 전용 (상품명·정가·할인가로 컷까지 자동 생성) ---- */
+    {
+      id: 'sc-01', cat: 'shopping', shop: true, periods: ['24h', 'week'],
+      title: '가격 충격형 (정가 → 할인가)',
+      why: '정가와 할인가를 첫 2초에 같이 던지면 “얼마나 싼지”가 바로 계산됩니다. 숫자를 바꾸면 매번 새 영상이 됩니다.',
+      who: '쿠팡 · 올리브영',
+      steps: [
+        ['0–2.8s', '정가 → 할인가 자막'],
+        ['2.8–5.4s', '할인 폭·차액'],
+        ['5.4–8.2s', '쓰는 장면'],
+        ['8.2–13s', '가격 재확인 + 저장']
+      ],
+      caption: '“49,000원인데 지금 29,000원”',
+      cuts: '5컷', len: '2.4~2.8초', motion: '줌인', diff: '쉬움',
+      tpl: [
+        { sub: ['{product} 정가 {orig}원인데', '지금 {sale}원이에요'], narr: '{product} 정가는 {orig}원인데 지금 {sale}원이에요.', shot: '제품 전체샷 + 가격 2줄 자막, 첫 1초에 숫자 고정', dur: 2.8, motion: 'push_in' },
+        { sub: ['{rate}% 내려서', '{save}원 차이'], narr: '정가에서 {save}원이 빠졌어요. {rate}% 할인이에요.', shot: '가격표·장바구니 화면 클로즈업', dur: 2.6, motion: 'push_in' },
+        { sub: ['{feature}', '{platform}에서 봤어요'], subAlt: ['{platform}에서', '{sale}원에 팔아요'], narr: '{feature}', narrAlt: '{platform}에서 {sale}원에 팔고 있어요.', shot: '실사용 장면 2컷', dur: 2.8, motion: 'pan_left' },
+        { sub: ['같은 제품인데', '가격만 다시'], narr: '같은 제품인데 가격만 다시 보여 드릴게요.', shot: '가격 자막 한 번 더 + 제품 컷', dur: 2.4, motion: 'none' },
+        { sub: ['저장해두고', '가격 확인하세요'], narr: '저장해 두고 {platform}에서 가격 확인해 보세요.', shot: '마지막 컷: 제품 + 저장 유도', dur: 2.6, motion: 'pull_out' }
+      ]
+    },
+    {
+      id: 'sc-02', cat: 'shopping', shop: true, periods: ['24h', 'week'],
+      title: '2종 비교형 (A vs B)',
+      why: '같은 구도로 A/B를 번갈아 붙이고 가격 차이만 자막에 남기면 “뭘 사야 하나”가 바로 풀립니다.',
+      who: '무신사 · 쿠팡',
+      steps: [
+        ['0–2.8s', '비교 선언'],
+        ['2.8–8.2s', 'A 특징·가격'],
+        ['5.6–8.2s', 'B 특징'],
+        ['8.2–11s', '차이·결론'],
+        ['11–13.6s', '저장 CTA']
+      ],
+      caption: '“A는 29,000원, B는 39,000원”',
+      cuts: '6컷', len: '2.4~2.8초', motion: '좌우 패닝', diff: '보통',
+      tpl: [
+        { sub: ['{product} 살 때', '고민되는 두 개'], narr: '{product} 살 때 제일 많이 고민하는 두 개를 붙여 봤어요.', shot: '두 제품 나란히 놓기', dur: 2.8, motion: 'push_in' },
+        { sub: ['A. {product}', '{sale}원 · {rate}% 할인'], narr: 'A는 {product}, 지금 {sale}원이에요.', shot: 'A 제품 + 가격 자막', dur: 2.8, motion: 'pan_left' },
+        { sub: ['B. 비교 모델', '이름·가격은 여기에'], narr: 'B는 비교할 모델 이름과 가격을 적어 주세요.', shot: 'B 제품을 같은 구도로', dur: 2.6, motion: 'none' },
+        { sub: ['차이는 {save}원', '구성에서 갈려요'], narr: 'A는 정가보다 {save}원 싸게 살 수 있어요.', shot: 'A·B 디테일 번갈아', dur: 2.8, motion: 'pan_right' },
+        { sub: ['{feature}', '이건 A가 나아요'], subAlt: ['결론은 A', '가격이 더 낮아요'], narr: '{feature}', narrAlt: '결론은 A예요. 같은 구성이면 가격이 더 낮아요.', shot: 'A 쪽 사용 장면', dur: 2.6, motion: 'push_in' },
+        { sub: ['저장해두고', '직접 비교하세요'], narr: '저장해 두고 직접 비교해 보세요.', shot: '두 제품 나란히 + 저장 유도', dur: 2.6, motion: 'pull_out' }
+      ]
+    },
+    {
+      id: 'sc-03', cat: 'shopping', shop: true, periods: ['week'],
+      title: '단점 먼저 솔직형',
+      why: '아쉬운 점을 먼저 꺼내면 광고 냄새가 줄고 끝까지 봅니다. 마지막에 “그래도 사는 이유”를 가격으로 붙이세요.',
+      who: '쿠팡 · 올리브영',
+      steps: [
+        ['0–2.8s', '단점 고백 훅'],
+        ['2.8–5.4s', '불편 2가지'],
+        ['5.4–8.2s', '그래도 좋은 점'],
+        ['8.2–10.8s', '추천 대상·저장']
+      ],
+      caption: '“이건 좀 아쉬워요”',
+      cuts: '5컷', len: '2.4~2.8초', motion: '줌인', diff: '보통',
+      tpl: [
+        { sub: ['{product} 이건 좀', '아쉬워요'], narr: '{product} 먼저 아쉬운 점부터 말할게요.', shot: '단점 부위 클로즈업', dur: 2.8, motion: 'push_in' },
+        { sub: ['불편한 점', '두 가지예요'], narr: '불편했던 건 두 가지였어요.', shot: '불편한 장면 2컷', dur: 2.6, motion: 'pan_left' },
+        { sub: ['그래도 {sale}원이면', '납득돼요'], narr: '그래도 {sale}원이면 납득되는 부분이 있어요.', shot: '가격 자막 + 제품', dur: 2.8, motion: 'push_in' },
+        { sub: ['좋았던 건', '{feature}'], subAlt: ['좋았던 건', '{rate}% 가격이에요'], narr: '{feature}', narrAlt: '제일 좋았던 건 {rate}% 빠진 가격이에요.', shot: '좋았던 부위 클로즈업', dur: 2.6, motion: 'none' },
+        { sub: ['이런 분께 맞아요', '저장해두세요'], narr: '이런 분께는 잘 맞을 것 같아요. 저장해 두세요.', shot: '실사용 장면 + 저장 유도', dur: 2.6, motion: 'pull_out' }
+      ]
+    },
+    {
+      id: 'sc-04', cat: 'shopping', shop: true, periods: ['24h'],
+      title: '할인 마감형 (지금 확인)',
+      why: '가격과 마감을 한 화면에 붙이면 저장보다 지금 클릭이 납니다. 숫자와 기한을 자막에 고정하세요.',
+      who: '쿠팡 · 카톡선물하기',
+      steps: [
+        ['0–2.6s', '가격 + 마감 훅'],
+        ['2.6–5.0s', '할인 폭'],
+        ['5.0–7.6s', '플랫폼 혜택'],
+        ['7.6–12.8s', '확인·저장 CTA']
+      ],
+      caption: '“29,000원, 마감 전에”',
+      cuts: '5컷', len: '2.2~2.6초', motion: '줌인', diff: '쉬움',
+      tpl: [
+        { sub: ['{sale}원이에요', '마감 전에 보세요'], narr: '{product} 지금 {sale}원이에요. 마감 전에 확인하세요.', shot: '가격 자막 + 제품 전체샷', dur: 2.6, motion: 'push_in' },
+        { sub: ['{orig}원에서', '{save}원 내렸어요'], narr: '정가 {orig}원에서 {save}원 내렸어요.', shot: '가격표 클로즈업', dur: 2.4, motion: 'push_in' },
+        { sub: ['{platform} 혜택까지', '챙기세요'], narr: '{platform} 혜택까지 챙기면 더 싸져요.', shot: '혜택·쿠폰 화면 캡처', dur: 2.6, motion: 'pan_left' },
+        { sub: ['{feature}', '이게 끝이에요'], subAlt: ['{rate}% 할인', '숫자 그대로예요'], narr: '{feature}', narrAlt: '{rate}% 할인, 숫자 그대로예요.', shot: '실사용 장면', dur: 2.6, motion: 'none' },
+        { sub: ['지금 확인하고', '저장해두세요'], narr: '지금 {platform}에서 확인하고 저장해 두세요.', shot: '마지막 컷: 구매 동선 + 저장', dur: 2.6, motion: 'pull_out' }
+      ]
+    },
+    {
+      id: 'sc-05', cat: 'shopping', shop: true, periods: ['24h', 'week'],
+      title: '선물 개봉형',
+      why: '받는 사람 반응이 먼저 나오면 “누구에게 보낼지”가 떠오릅니다. 가격은 마지막에 붙이세요.',
+      who: '카톡선물하기 · 올리브영',
+      steps: [
+        ['0–2.6s', '개봉 반응 훅'],
+        ['2.6–5.4s', '구성품'],
+        ['5.4–8.0s', '쓰는 장면'],
+        ['8.0–12.8s', '가격 + 선물 CTA']
+      ],
+      caption: '“받자마자 이 표정”',
+      cuts: '5컷', len: '2.4~2.8초', motion: '줌아웃', diff: '보통',
+      tpl: [
+        { sub: ['{product} 받은 날', '표정이 이래요'], narr: '{product} 선물 받은 날 반응이에요.', shot: '개봉 순간 리액션', dur: 2.6, motion: 'push_in' },
+        { sub: ['구성은', '이렇게 와요'], narr: '구성은 이렇게 와요.', shot: '구성품 펼치기 (탑샷)', dur: 2.8, motion: 'pull_out' },
+        { sub: ['{feature}', '선물로 좋아요'], subAlt: ['{sale}원이면', '선물로 괜찮아요'], narr: '{feature}', narrAlt: '{sale}원이면 선물로 괜찮아요.', shot: '사용 장면', dur: 2.6, motion: 'pan_left' },
+        { sub: ['{orig}원인데', '{sale}원이에요'], narr: '정가 {orig}원인데 지금 {sale}원이에요.', shot: '가격 자막 + 제품', dur: 2.4, motion: 'none' },
+        { sub: ['{platform}에서', '바로 보내세요'], narr: '{platform}에서 바로 보낼 수 있어요.', shot: '선물하기 화면 + 저장 유도', dur: 2.6, motion: 'push_in' }
+      ]
+    },
+    {
+      id: 'sc-06', cat: 'shopping', shop: true, periods: ['week'],
+      title: '한 제품 3가지 사용법',
+      why: '한 제품을 세 가지 경우에 써 보여 주면 “내 상황에 맞나”가 해결됩니다. 같은 제품, 다른 조합.',
+      who: '무신사 · 올리브영',
+      steps: [
+        ['0–2.6s', '제품 훅'],
+        ['2.6–5.2s', '1번 사용'],
+        ['5.2–7.8s', '2번 사용'],
+        ['7.8–10.4s', '3번 사용'],
+        ['10.4–13s', '가격·저장']
+      ],
+      caption: '“이거 하나로 3가지”',
+      cuts: '6컷', len: '2.2~2.6초', motion: '패닝', diff: '보통',
+      tpl: [
+        { sub: ['{product} 하나로', '세 번 바꿔 봤어요'], narr: '{product} 하나로 세 가지 경우에 써 봤어요.', shot: '제품 전체샷', dur: 2.6, motion: 'push_in' },
+        { sub: ['1. 첫 번째', '{feature}'], subAlt: ['1. 첫 번째', '기본 조합'], narr: '첫 번째는 기본 조합이에요.', shot: '첫 번째 사용·착장 컷', dur: 2.6, motion: 'pan_left' },
+        { sub: ['2. 두 번째', '{sale}원 그대로'], narr: '같은 제품, 두 번째 조합이에요.', shot: '두 번째 컷', dur: 2.6, motion: 'pan_right' },
+        { sub: ['3. 세 번째', '이게 제일 나아요'], narr: '세 번째가 제일 마음에 들었어요.', shot: '세 번째 컷', dur: 2.6, motion: 'push_in' },
+        { sub: ['{orig}원 →', '{sale}원'], narr: '정가 {orig}원에서 {sale}원이에요.', shot: '가격 자막', dur: 2.4, motion: 'none' },
+        { sub: ['저장해두고', '골라 쓰세요'], narr: '저장해 두고 골라 쓰세요.', shot: '세 컷 다시 빠르게 + 저장 CTA', dur: 2.6, motion: 'pull_out' }
+      ]
     }
   ];
 
@@ -486,33 +618,70 @@
     });
   }
 
+  /* 받침 판정 — 한글은 유니코드 계산, 숫자·영문은 읽는 소리 기준, 그 밖의 글자는 받침 없음으로 본다 */
+  var DIGIT_BATCHIM = { '0': true, '1': true, '2': false, '3': true, '4': false, '5': false, '6': true, '7': true, '8': true, '9': false };
+  var LATIN_BATCHIM = { l: true, m: true, n: true, r: true };
+
   function hasBatchim(str) {
-    if (!str) return false;
-    var c = str.charCodeAt(str.length - 1);
-    if (c < 0xac00 || c > 0xd7a3) return false;
-    return (c - 0xac00) % 28 !== 0;
+    var s = String(str == null ? '' : str).replace(/[\s"'’”\)\]\}>,.!?~·…:;]+$/, '');
+    if (!s) return false;
+    var last = s.charAt(s.length - 1);
+    if (last >= '0' && last <= '9') return !!DIGIT_BATCHIM[last];
+    var code = s.charCodeAt(s.length - 1);
+    if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
+    var lower = last.toLowerCase();
+    if (LATIN_BATCHIM.hasOwnProperty(lower)) return true;
+    return false;
   }
 
-  /* 조사 자동 선택: '{topic}은/는' 같은 표기용 */
+  /* 조사 자동 선택: 받침이 있으면 withBatchim, 없으면 withoutBatchim */
   function withJosa(word, withBatchim, withoutBatchim) {
-    return word + (hasBatchim(word) ? withBatchim : withoutBatchim);
+    return String(word == null ? '' : word) + (hasBatchim(word) ? withBatchim : withoutBatchim);
   }
 
-  /* 템플릿 치환: '{topic}은' 처럼 붙은 조사까지 받침에 맞춰 고른다 */
-  var JOSA_PAIR = { '은': ['은', '는'], '는': ['은', '는'], '이': ['이', '가'], '가': ['이', '가'], '을': ['을', '를'], '를': ['을', '를'], '와': ['과', '와'], '과': ['과', '와'] };
-  function fillTpl(str, ctx) {
-    return String(str == null ? '' : str)
-      .replace(/\{(topic|audience)\}라면/g, function (m, ph) {
-        return withJosa(String(ctx[ph] == null ? '' : ctx[ph]), '이라면', '라면');
-      })
-      .replace(/\{(topic|audience|key|key2)\}(은|는|이|가|을|를|와|과)/g, function (m, ph, p) {
-        var pair = JOSA_PAIR[p];
-        return withJosa(String(ctx[ph] == null ? '' : ctx[ph]), pair[0], pair[1]);
-      })
-      .replace(/\{topic\}/g, ctx.topic || '')
-      .replace(/\{audience\}/g, ctx.audience || '')
-      .replace(/\{key2\}/g, ctx.key2 || '')
-      .replace(/\{key\}/g, ctx.key || '');
+  /* 조사 쌍 [받침 있을 때, 받침 없을 때] — 긴 것부터 검사한다 */
+  var JOSA_PAIRS = [
+    ['이라면', '라면'], ['이에요', '예요'], ['이랑', '랑'],
+    ['은', '는'], ['을', '를'], ['과', '와'], ['이', '가']
+  ];
+
+  /* 자리표시자 바로 뒤에 붙은 조사를 찾아 받침에 맞는 형태와 소비할 글자 수를 돌려준다 */
+  function pickJosa(rest, word) {
+    for (var i = 0; i < JOSA_PAIRS.length; i++) {
+      var withB = JOSA_PAIRS[i][0], noB = JOSA_PAIRS[i][1], hit = '';
+      if (rest.slice(0, withB.length) === withB) hit = withB;
+      else if (rest.slice(0, noB.length) === noB) hit = noB;
+      if (!hit) continue;
+      /* 한 글자 조사(이/가)는 뒤에 한글이 이어지면 조사가 아니다 (예: '이렇게') */
+      if (hit.length === 1 && /[가-힣]/.test(rest.charAt(1))) continue;
+      return { text: hasBatchim(word) ? withB : noB, length: hit.length };
+    }
+    return { text: '', length: 0 };
+  }
+
+  /* 템플릿 치환: '{topic}은' '{audience}라면'처럼 붙은 조사까지 받침에 맞춰 고른다 */
+  function fillTpl(tpl, ctx) {
+    var s = String(tpl == null ? '' : tpl);
+    var vars = ctx || {};
+    var out = '', i = 0;
+    while (i < s.length) {
+      var open = s.indexOf('{', i);
+      if (open === -1) { out += s.slice(i); break; }
+      var close = s.indexOf('}', open);
+      if (close === -1) { out += s.slice(i); break; }
+      out += s.slice(i, open);
+      var name = s.slice(open + 1, close);
+      if (Object.prototype.hasOwnProperty.call(vars, name)) {
+        var word = String(vars[name] == null ? '' : vars[name]);
+        var josa = pickJosa(s.slice(close + 1), word);
+        out += word + josa.text;
+        i = close + 1 + josa.length;
+      } else {
+        out += s.slice(open, close + 1);
+        i = close + 1;
+      }
+    }
+    return out;
   }
 
   function fit(text, max) {
@@ -696,13 +865,200 @@
     };
   }
 
+  /* ---------------- ③ 쇼핑쇼츠 전용 설계 ---------------- */
+  var SHOP_PLATFORMS = ['쿠팡', '무신사', '올리브영', '카톡선물하기'];
+
+  /* '49,000' '4.9만' '4만9천' '49000원' 같은 입력을 숫자로 바꾼다 */
+  function parsePrice(v) {
+    if (typeof v === 'number' && isFinite(v)) return Math.max(0, Math.round(v));
+    var s = String(v == null ? '' : v).replace(/[\s,원₩￦]/g, '');
+    if (!s) return 0;
+    var total = 0, m;
+    m = s.match(/(\d+(?:\.\d+)?)만/);
+    if (m) total += parseFloat(m[1]) * 10000;
+    m = s.match(/(\d+(?:\.\d+)?)천/);
+    if (m) total += parseFloat(m[1]) * 1000;
+    m = s.match(/(\d+)백/);
+    if (m) total += parseFloat(m[1]) * 100;
+    if (total > 0) return Math.round(total);
+    var plain = s.replace(/[^\d.]/g, '');
+    if (!plain) return 0;
+    var n = parseFloat(plain);
+    return isNaN(n) ? 0 : Math.round(n);
+  }
+
+  function won(n) {
+    n = Math.round(Number(n) || 0);
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /* 정가·할인가 점검 + 할인율 계산 (UI와 생성기가 같은 결과를 쓴다) */
+  function priceSummary(origRaw, saleRaw) {
+    var orig = parsePrice(origRaw), sale = parsePrice(saleRaw);
+    var out = { orig: orig, sale: sale, save: 0, rate: 0, ok: false, message: '' };
+    if (!orig || !sale) {
+      out.message = '정가와 할인가를 숫자로 적어 주세요.';
+      return out;
+    }
+    if (sale >= orig) {
+      out.message = '할인가가 정가보다 크거나 같습니다.';
+      return out;
+    }
+    out.save = orig - sale;
+    out.rate = Math.round((orig - sale) / orig * 1000) / 10;
+    out.ok = true;
+    out.message = won(orig) + '원 → ' + won(sale) + '원 · ' + out.rate + '% 할인 (' + won(out.save) + '원) ';
+    return out;
+  }
+
+  function shopFormats() {
+    return FORMATS.filter(function (f) { return f.shop === true; });
+  }
+
+  function shopHooks(ctx, fmt, variant) {
+    var pool = [
+      ['{product} 정가 {orig}원인데', '지금 {sale}원이에요'],
+      ['{rate}% 빠진', '{product}'],
+      ['{product}', '지금 {sale}원이에요'],
+      ['{save}원 아끼는', '방법 하나'],
+      ['{platform}에서', '{sale}원이에요']
+    ];
+    if (fmt && fmt.tpl && fmt.tpl[0]) pool[0] = fmt.tpl[0].sub.slice();
+    var rot = Math.abs(variant || 0) % pool.length;
+    pool = pool.slice(rot).concat(pool.slice(0, rot));
+    return pool.map(function (pair) {
+      return [fit(fillTpl(pair[0], ctx), 18), fit(fillTpl(pair[1], ctx), 18)];
+    });
+  }
+
+  /* 상품명·정가·할인가 → 쇼핑쇼츠 컷 대본 (조사는 fillTpl이 받침에 맞춰 고른다) */
+  function generateShopping(input, variant) {
+    input = input || {};
+    var product = String(input.product || '').trim();
+    if (!product) return { ok: false, message: '상품명을 먼저 적어 주세요.' };
+
+    var price = priceSummary(input.origPrice, input.salePrice);
+    if (!price.ok) return { ok: false, message: price.message };
+
+    var formats = shopFormats();
+    var fmt = formats.filter(function (f) { return f.id === input.formatId; })[0] || formats[0];
+    if (!fmt) return { ok: false, message: '쇼핑쇼츠 포맷을 찾을 수 없습니다.' };
+
+    var platform = SHOP_PLATFORMS.indexOf(input.platform) !== -1 ? input.platform : '쿠팡';
+    var feature = String(input.feature || '').trim();
+    var ctx = {
+      product: product,
+      platform: platform,
+      orig: won(price.orig),
+      sale: won(price.sale),
+      save: won(price.save),
+      rate: String(price.rate),
+      feature: feature
+    };
+    var hasFeature = feature.length > 0;
+
+    var hooks = shopHooks(ctx, fmt, variant || 0);
+    var hook = hooks[0];
+    var script = [];
+    var t = 0;
+
+    function pushCut(sub, narr, shot, dur, motion) {
+      dur = Math.round(dur * 10) / 10;
+      var lines = sub.map(function (s) { return fit(fillTpl(s, ctx), 18); }).filter(function (s) { return String(s || '').trim().length > 0; });
+      if (!lines.length) lines = [''];
+      script.push({
+        idx: script.length + 1,
+        start: Math.round(t * 10) / 10,
+        end: Math.round((t + dur) * 10) / 10,
+        subtitle: lines,
+        narration: fillTpl(narr, ctx),
+        shot: shot,
+        duration: dur,
+        motion: motion || 'push_in'
+      });
+      t += dur;
+    }
+
+    // 첫 컷은 훅 문구로 (포맷 첫 컷 대신 가격이 살아 있는 훅을 쓴다)
+    pushCut(hook, hook.filter(Boolean).join(' ') + '.', fmt.tpl[0].shot, fmt.tpl[0].dur, fmt.tpl[0].motion);
+
+    fmt.tpl.slice(1).forEach(function (c) {
+      var sub = (!hasFeature && c.subAlt) ? c.subAlt : c.sub;
+      var narr = (!hasFeature && c.narrAlt) ? c.narrAlt : c.narr;
+      pushCut(sub.slice(), narr, c.shot, c.dur, c.motion);
+    });
+
+    var cover = hook.slice();
+    var json = {
+      preset: 'travel_reels',
+      meta: {
+        title: product + ' — 쇼핑쇼츠 ' + fmt.title,
+        cover_title: cover,
+        cover_title_colors: ['white', 'white'],
+        cut_duration: Math.round((t / script.length) * 10) / 10,
+        crossfade: 0.24,
+        fps: 30,
+        bgm: true,
+        body_caption_pct: 0.045,
+        caption_scrim: true,
+        body_caption_y: 0.76
+      },
+      cuts: script.map(function (c) {
+        return {
+          image: '',
+          subtitle: c.subtitle,
+          narration: c.narration,
+          duration: c.duration,
+          motion: c.motion
+        };
+      }),
+      post_caption: product + ' 가격 정리했어요.\n\n' + price.message + '\n' + platform + '에서 확인해 보세요.',
+      thread: script.map(function (c) { return c.narration; }).join('\n'),
+      _web_editor: {
+        generator: 'shopping-rule-engine-v1',
+        product: product,
+        platform: platform,
+        format: fmt.id,
+        price: { orig: price.orig, sale: price.sale, rate: price.rate },
+        createdAt: new Date().toISOString()
+      }
+    };
+
+    var allTexts = [product, feature].concat(script.map(function (c) { return c.subtitle.join(' ') + ' ' + c.narration; }));
+    var forbidden = forbiddenCheck(allTexts);
+
+    return {
+      ok: true,
+      kind: 'shopping',
+      category: 'shopping',
+      categoryLabel: CAT_LABEL.shopping,
+      tone: 'friendly',
+      format: fmt,
+      price: price,
+      hooks: hooks.map(function (h) { return { lines: h, text: h.filter(Boolean).join(' ') }; }),
+      script: script,
+      totalDuration: Math.round(t * 10) / 10,
+      usedBench: ['가격 훅', '숫자 자막', '저장 CTA'],
+      warnings: forbidden,
+      json: json
+    };
+  }
+
   global.BenchmarkEngine = {
     FORMATS: FORMATS,
     CAT_LABEL: CAT_LABEL,
     FORBIDDEN: FORBIDDEN,
+    SHOP_PLATFORMS: SHOP_PLATFORMS,
     generate: generate,
+    generateShopping: generateShopping,
+    shopFormats: shopFormats,
+    parsePrice: parsePrice,
+    formatWon: won,
+    priceSummary: priceSummary,
     keywords: keywords,
     splitTwoLines: splitTwoLines,
-    analyzeBench: analyzeBench
+    analyzeBench: analyzeBench,
+    fillTpl: fillTpl,
+    hasBatchim: hasBatchim
   };
 })(typeof window !== 'undefined' ? window : this);

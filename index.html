@@ -390,15 +390,86 @@
 
   <p class="bench-note">
     <strong>솔직한 안내</strong> · 정적 웹앱이라 외부 크롤링 없이 동작합니다. 아래는 실제로 자주 뜨는 <b>포맷 구조를 큐레이션</b>한 것이고,
-    지금 인기 영상 원본은 각 플랫폼 트렌드 바로가기로 확인하세요. 내가 저장한 레퍼런스는 이 브라우저에만 남습니다.
+    지금 인기 영상 원본은 <b>레퍼런스 찾기</b>(실제 검색 주소) 또는 <b>실시간 유튜브 조회</b>(내 API 키, 선택)로 확인하세요.
+    내가 저장한 레퍼런스는 이 브라우저에만 남습니다.
   </p>
 
-  <div class="platform-links">
-    <a href="https://www.youtube.com/feed/trending?gl=KR" target="_blank" rel="noopener">유튜브 급상승 ↗</a>
-    <a href="https://www.tiktok.com/discover" target="_blank" rel="noopener">틱톡 디스커버 ↗</a>
-    <a href="https://www.instagram.com/explore/" target="_blank" rel="noopener">인스타 탐색 ↗</a>
-    <a href="https://www.youtube.com/hashtag/shorts" target="_blank" rel="noopener">#shorts ↗</a>
-  </div>
+  <!-- ===== 레퍼런스 찾기 (4개 플랫폼 원클릭 검색) ===== -->
+  <section class="card launcher-card" id="launcher">
+    <div class="launcher-head">
+      <div>
+        <h2>레퍼런스 찾기 <span class="hint">키워드 하나로 4개 플랫폼</span></h2>
+        <p class="hint">키워드·기간·정렬을 고르면 실제 검색 주소를 만들어 개별로 또는 한 번에 열어 줍니다.</p>
+      </div>
+      <button class="primary-btn" id="btnLkOpenAll">4개 한 번에 열기</button>
+    </div>
+    <div class="launcher-form">
+      <label class="field lk-kw">
+        <span class="field-label">키워드 · 상품명</span>
+        <input type="text" id="lkKeyword" maxlength="40" placeholder="예) 키즈 패딩 · 난방텐트 · 올리브영 추천">
+      </label>
+      <label class="field">
+        <span class="field-label">기간</span>
+        <select id="lkPeriod">
+          <option value="today">오늘</option>
+          <option value="week" selected>이번 주</option>
+          <option value="month">이번 달</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">정렬</span>
+        <select id="lkSort">
+          <option value="views">조회수순</option>
+          <option value="latest">최신순</option>
+        </select>
+      </label>
+    </div>
+    <div class="launcher-grid" id="launcherGrid"></div>
+    <p class="tiny-note" id="launcherFoot">유튜브·네이버 클립은 기간과 정렬을 주소에 담고, 틱톡·인스타는 검색 화면으로 연결합니다(정렬은 그 화면에서).</p>
+  </section>
+
+  <!-- ===== 쇼핑쇼츠 만들기 (가격 → 컷 자동 생성) ===== -->
+  <section class="card shopmaker-card" id="shopmaker">
+    <div class="shopmaker-head">
+      <div>
+        <h2>쇼핑쇼츠 만들기 <span class="hint">상품명·정가·할인가만 있으면 컷까지</span></h2>
+        <p class="hint">할인율을 자동 계산해 편집기 타임라인으로 바로 넣습니다. 쿠팡·무신사·올리브영·카톡선물하기용 포맷 6종.</p>
+      </div>
+      <span class="shop-badge" id="shopRateBadge">할인율 —</span>
+    </div>
+    <div class="field-2">
+      <label class="field">
+        <span class="field-label">상품명 *</span>
+        <input type="text" id="shopProduct" maxlength="40" placeholder="예) 키즈 패딩">
+      </label>
+      <label class="field">
+        <span class="field-label">플랫폼</span>
+        <select id="shopPlatform"></select>
+      </label>
+    </div>
+    <div class="field-2">
+      <label class="field">
+        <span class="field-label">정가 *</span>
+        <input type="text" id="shopOrig" inputmode="numeric" maxlength="12" placeholder="예) 49,000">
+      </label>
+      <label class="field">
+        <span class="field-label">할인가 *</span>
+        <input type="text" id="shopSale" inputmode="numeric" maxlength="12" placeholder="예) 29,000">
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">한 줄 특징 (선택)</span>
+      <input type="text" id="shopFeature" maxlength="30" placeholder="예) 3초에 접히는 경량 패딩">
+    </label>
+    <div class="shop-format-list" id="shopFormats"></div>
+    <p class="shop-summary" id="shopSummary">정가·할인가를 넣으면 할인율을 계산합니다.</p>
+    <div class="designer-actions">
+      <button class="primary-btn" id="btnShopMake">컷 타임라인으로 만들기</button>
+      <button class="soft-btn" id="btnShopReroll" disabled>다른 훅 보기</button>
+    </div>
+    <div class="shop-preview" id="shopPreview" hidden></div>
+    <p class="tiny-note">컷은 데모 이미지로 들어갑니다. 편집기에서 <b>이미지·영상 교체</b>로 내 파일을 넣으세요.</p>
+  </section>
 
   <div class="bench-grid" id="benchGrid"></div>
 
@@ -501,6 +572,38 @@
       </div>
     </section>
   </div>
+
+  <!-- ===== 실시간 유튜브 쇼츠 (선택 · 무료 API 키) ===== -->
+  <section class="card yt-card" id="ytlive">
+    <div class="yt-head">
+      <div>
+        <h2>실시간 유튜브 쇼츠 <span class="hint">선택 · 무료 API 키</span></h2>
+        <p class="hint">내 무료 YouTube Data API v3 키를 넣으면 한국 급상승·키워드 인기 <b>60초 이하 쇼츠 TOP 10</b>을 이 화면에서 바로 봅니다.</p>
+      </div>
+      <div class="yt-head-actions">
+        <button class="soft-btn small danger" id="btnYtClearKey" hidden>키 삭제</button>
+        <button class="soft-btn small" id="btnYtToggle">키 입력</button>
+      </div>
+    </div>
+    <div class="yt-keyrow" id="ytKeyRow" hidden>
+      <input type="password" id="ytKeyInput" placeholder="YouTube Data API v3 키 (AIza…)" autocomplete="off" spellcheck="false">
+      <button class="primary-btn" id="btnYtSaveKey">저장</button>
+      <button class="soft-btn" id="btnYtCancelKey">닫기</button>
+    </div>
+    <p class="tiny-note" id="ytKeyState">키가 없어도 위 레퍼런스 찾기로 그대로 쓸 수 있습니다. 키는 이 브라우저(localStorage)에만 저장되고 코드·문서에는 들어가지 않습니다.</p>
+    <div class="yt-controls" id="ytControls" hidden>
+      <label class="field yt-kw">
+        <span class="field-label">키워드 (위 레퍼런스 찾기와 같은 값을 씁니다)</span>
+        <input type="text" id="ytKeyword" maxlength="40" placeholder="예) 키즈 패딩">
+      </label>
+      <div class="yt-btns">
+        <button class="soft-btn" id="btnYtTrending">한국 급상승 쇼츠 TOP 10</button>
+        <button class="soft-btn" id="btnYtSearch">키워드 인기 쇼츠 TOP 10</button>
+      </div>
+    </div>
+    <div class="yt-status" id="ytStatus" hidden></div>
+    <div class="yt-list" id="ytList"></div>
+  </section>
 </section>
 
 <!-- ============================= 모달 ============================= -->
@@ -518,6 +621,7 @@
         <li><b>말로 편집</b> — “앞부분 자막 키우고 2초 컷 줄여줘”처럼 쓰면 규칙 엔진이 해석해 적용하고, 무엇을 바꿨는지 로그로 보여 줍니다. <i>실행 취소</i>로 되돌릴 수 있습니다.</li>
         <li><b>내보내기</b> — <i>영상 내보내기</i>는 브라우저가 지원하는 형식(MP4 우선, 없으면 WebM)으로 1080×1920을 실시간 녹화합니다. 휴대폰이 버벅이면 720×1280을 고르세요. <i>v3.0 JSON</i>은 PC에서 <code>moagool_reels_maker</code>로 고화질 렌더할 때 씁니다.</li>
         <li><b>벤치마킹</b> — 핫 영상 탭에서 포맷 구조를 보고, 내 주제로 설계한 뒤 <i>편집기 타임라인에 넣기</i>를 누르면 바로 이어서 편집할 수 있습니다.</li>
+        <li><b>쇼핑쇼츠 · 레퍼런스</b> — <i>쇼핑쇼츠 만들기</i>에 상품명·정가·할인가를 넣으면 할인율을 계산해 5~6컷을 만들어 타임라인에 넣습니다. <i>레퍼런스 찾기</i>는 유튜브 쇼츠·틱톡·인스타·네이버 클립의 실제 검색 주소를 만들어 줍니다. 실시간 유튜브 조회는 무료 API 키를 넣었을 때만 동작합니다(선택).</li>
       </ol>
       <p class="tiny-note">파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다. 사운드(나레이션·BGM)는 이 편집기에서 넣지 않습니다 — JSON으로 넘겨 PC 렌더에서 붙이는 경로를 권장합니다.</p>
     </div>
@@ -597,6 +701,7 @@
 
 <script src="nlp-parser.js"></script>
 <script src="benchmark-generator.js"></script>
+<script src="reference-links.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
