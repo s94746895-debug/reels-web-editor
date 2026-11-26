@@ -502,6 +502,9 @@
   var JOSA_PAIR = { '은': ['은', '는'], '는': ['은', '는'], '이': ['이', '가'], '가': ['이', '가'], '을': ['을', '를'], '를': ['을', '를'], '와': ['과', '와'], '과': ['과', '와'] };
   function fillTpl(str, ctx) {
     return String(str == null ? '' : str)
+      .replace(/\{(topic|audience)\}라면/g, function (m, ph) {
+        return withJosa(String(ctx[ph] == null ? '' : ctx[ph]), '이라면', '라면');
+      })
       .replace(/\{(topic|audience|key|key2)\}(은|는|이|가|을|를|와|과)/g, function (m, ph, p) {
         var pair = JOSA_PAIR[p];
         return withJosa(String(ctx[ph] == null ? '' : ctx[ph]), pair[0], pair[1]);
