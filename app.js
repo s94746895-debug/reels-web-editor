@@ -1894,6 +1894,7 @@
 
   /* ---------------- 레퍼런스 찾기 (4개 플랫폼 검색 런처) ---------------- */
   var launcherState = { keyword: '', period: 'week', sort: 'views' };
+  var ytAutoKw = ''; // 유튜브 패널에 자동으로 넣은 마지막 키워드(직접 고친 값은 건드리지 않는다)
 
   function readLauncher() {
     return {
@@ -1949,9 +1950,12 @@
         ' — 유튜브·네이버 클립은 검색 주소에 기간·정렬이 들어가고, 틱톡·인스타는 검색 화면으로 연결합니다.'
       : '키워드를 넣으면 주소가 바로 바뀝니다. 지금은 예시(상품·추천)로 만든 주소입니다.';
 
-    /* 유튜브 패널 키워드는 '입력이 끝난 값'으로 채운다 — 입력 중 한 글자씩 따라가면 첫 글자만 남는다 */
+    /* 유튜브 패널 키워드는 레퍼런스 키워드를 따라간다 — 입력 중 한 글자만 남거나 되돌아가지 않게 */
     var ytk = $('#ytKeyword');
-    if (ytk && !ytk.value.trim() && kw && document.activeElement !== $('#lkKeyword')) ytk.value = kw;
+    if (ytk && kw && (!ytk.value.trim() || ytk.value === ytAutoKw)) {
+      ytk.value = kw;
+      ytAutoKw = kw;
+    }
   }
 
   function openLauncherAll() {
@@ -1980,7 +1984,10 @@
     $('#lkKeyword').addEventListener('change', function () {
       var v = this.value.trim();
       var ytk = $('#ytKeyword');
-      if (v && ytk && !ytk.value.trim()) ytk.value = v;
+      if (v && ytk && (!ytk.value.trim() || ytk.value === ytAutoKw)) {
+        ytk.value = v;
+        ytAutoKw = v;
+      }
     });
     $('#btnLkOpenAll').addEventListener('click', openLauncherAll);
     renderLauncher();
