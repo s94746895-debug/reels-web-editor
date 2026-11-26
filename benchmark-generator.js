@@ -573,7 +573,7 @@
 
     var hooks = HOOKS[cat].map(function (pair) {
       return [
-        fit(pair[0].replace(/\{topic\}/g, topic).replace(/\{key\}/g, key1), 16),
+        fit(pair[0].replace(/\{topic\}/g, topic).replace(/\{audience\}/g, audience).replace(/\{key\}/g, key1), 16),
         fit(pair[1].replace(/\{topic\}/g, topic).replace(/\{audience\}/g, audience).replace(/\{key\}/g, key1), 16)
       ];
     });
