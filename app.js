@@ -475,6 +475,15 @@
     ctx.font = fontString('Pretendard ExtraBold', size);
     lines.forEach(function (line, i) {
       var y = H * 0.30 + i * size * 1.22;
+      // 긴 표지 문구는 화면 밖으로 넘어가지 않도록 줄마다 폭에 맞춰 줄인다
+      var fs = size;
+      ctx.font = fontString('Pretendard ExtraBold', fs);
+      var maxW = W * 0.9;
+      var textW = ctx.measureText(line).width;
+      if (textW > maxW) {
+        fs = Math.max(Math.round(size * 0.52), Math.floor(fs * maxW / textW));
+        ctx.font = fontString('Pretendard ExtraBold', fs);
+      }
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,.55)';
       ctx.shadowBlur = 26 * scale;
@@ -482,7 +491,7 @@
       if (style.stroke && style.stroke.on) {
         ctx.lineJoin = 'round';
         ctx.strokeStyle = 'rgba(0,0,0,.55)';
-        ctx.lineWidth = 10 * scale;
+        ctx.lineWidth = 10 * scale * (fs / size);
         ctx.strokeText(line, W / 2, y);
       }
       ctx.shadowColor = 'transparent';
@@ -1894,7 +1903,8 @@
 
   /* ---------------- 레퍼런스 찾기 (4개 플랫폼 검색 런처) ---------------- */
   var launcherState = { keyword: '', period: 'week', sort: 'views' };
-  var ytAutoKw = ''; // 유튜브 패널에 자동으로 넣은 마지막 키워드(직접 고친 값은 건드리지 않는다)
+  // #lkKeyword가 자동으로 채워 준 #ytKeyword 값. 사용자가 직접 고치면 이 값과 달라져 자동 동기화를 멈춘다.
+  var ytAutoKw = '';
 
   function readLauncher() {
     return {
@@ -1950,12 +1960,18 @@
         ' — 유튜브·네이버 클립은 검색 주소에 기간·정렬이 들어가고, 틱톡·인스타는 검색 화면으로 연결합니다.'
       : '키워드를 넣으면 주소가 바로 바뀝니다. 지금은 예시(상품·추천)로 만든 주소입니다.';
 
-    /* 유튜브 패널 키워드는 레퍼런스 키워드를 따라간다 — 입력 중 한 글자만 남거나 되돌아가지 않게 */
+    syncYtKeyword(kw);
+  }
+
+  /* #ytKeyword가 비었거나 마지막 자동 값 그대로일 때만 전체 키워드를 따라가게 한다 (사용자가 고친 값은 유지) */
+  function syncYtKeyword(kw) {
     var ytk = $('#ytKeyword');
-    if (ytk && kw && (!ytk.value.trim() || ytk.value === ytAutoKw)) {
-      ytk.value = kw;
-      ytAutoKw = kw;
-    }
+    if (!ytk) return;
+    var cur = ytk.value;
+    if (cur.trim() && cur !== ytAutoKw) return;
+    if (cur === kw) { ytAutoKw = kw; return; }
+    ytk.value = kw;
+    ytAutoKw = kw;
   }
 
   function openLauncherAll() {
@@ -1980,14 +1996,6 @@
       if (!el) return;
       el.addEventListener('input', renderLauncher);
       el.addEventListener('change', renderLauncher);
-    });
-    $('#lkKeyword').addEventListener('change', function () {
-      var v = this.value.trim();
-      var ytk = $('#ytKeyword');
-      if (v && ytk && (!ytk.value.trim() || ytk.value === ytAutoKw)) {
-        ytk.value = v;
-        ytAutoKw = v;
-      }
     });
     $('#btnLkOpenAll').addEventListener('click', openLauncherAll);
     renderLauncher();
@@ -2122,7 +2130,11 @@
         $('#lkKeyword').value = v;
         renderLauncher();
       }
-      if (!$('#ytKeyword').value.trim()) $('#ytKeyword').value = v;
+      var ytkShop = $('#ytKeyword');
+      if (ytkShop && !ytkShop.value.trim()) {
+        ytkShop.value = v;
+        ytAutoKw = v;
+      }
     });
     updateShopSummary();
   }

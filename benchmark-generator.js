@@ -988,7 +988,28 @@
       pushCut(sub.slice(), narr, c.shot, c.dur, c.motion);
     });
 
-    var cover = hook.slice();
+    // 표지 제목은 2줄 요약으로 따로 만든다 — 첫 컷 자막과 같은 문구가 위·아래에 겹치지 않도록
+    var hookLines = hook.filter(function (l) { return String(l || '').trim(); });
+    function coverClash(line) {
+      if (!line) return true;
+      return hookLines.some(function (h) {
+        if (h === line) return true;
+        // 잘린 표지 문구가 첫 컷 자막 앞부분과 겹치면 같은 말이 두 번 보인다
+        return /…$/.test(line) && h.indexOf(line.replace(/…$/, '')) === 0;
+      });
+    }
+    var coverPairs = [
+      ['{product}', '{rate}% 할인 · {sale}원'],
+      ['{rate}% 할인', '{orig}원 → {sale}원'],
+      ['{product} 할인', '{save}원 아껴요']
+    ];
+    var cover = null;
+    for (var ci = 0; ci < coverPairs.length && !cover; ci++) {
+      var ca = fit(fillTpl(coverPairs[ci][0], ctx), 12);
+      var cb = fit(fillTpl(coverPairs[ci][1], ctx), 20);
+      if (ca && cb && ca !== cb && !coverClash(ca) && !coverClash(cb)) cover = [ca, cb];
+    }
+    if (!cover) cover = [fit(fillTpl('{rate}% 할인', ctx), 12), fit(fillTpl('{sale}원이에요', ctx), 20)];
     var json = {
       preset: 'travel_reels',
       meta: {
